@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ultimate Clicker Game</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: white;
+            transition: background-color 0.3s;
+        }
+
+        h1 {
+            font-size: 40px;
+        }
+
+        #clickButton {
+            padding: 20px;
+            font-size: 20px;
+            background-color: limegreen;
+            border: none;
+            cursor: pointer;
+            position: absolute;
+        }
+
+        #clickButton:hover {
+            background-color: green;
+        }
+
+        #timer {
+            font-size: 30px;
+            margin: 20px;
+        }
+
+        #message {
+            font-size: 25px;
+            margin-top: 20px;
+        }
+
+        #highScore {
+            font-size: 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🔥 Ultimate Clicker Game 🔥</h1>
+    <p>Score: <span id="score">0</span></p>
+    <p id="timer">Time: 10s</p>
+    <p id="highScore">High Score: <span id="highScoreValue">0</span></p>
+    <button id="clickButton">Click Me!</button>
+    <p id="message"></p>
+
+    <audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+    <script>
+        let score = 0;
+        let timeLeft = 10; // seconds
+        let gameActive = true;
+
+        const scoreEl = document.getElementById("score");
+        const timerEl = document.getElementById("timer");
+        const messageEl = document.getElementById("message");
+        const button = document.getElementById("clickButton");
+        const clickSound = document.getElementById("clickSound");
+        const highScoreEl = document.getElementById("highScoreValue");
+
+        // Load high score from localStorage
+        let highScore = localStorage.getItem("clickerHighScore") || 0;
+        highScoreEl.textContent = highScore;
+
+        // Position button randomly
+        function moveButton() {
+            const x = Math.random() * (window.innerWidth - button.offsetWidth);
+            const y = Math.random() * (window.innerHeight - button.offsetHeight - 100) + 50;
+            button.style.left = x + "px";
+            button.style.top = y + "px";
+        }
+
+        // Countdown timer
+        const timer = setInterval(() => {
+            if (!gameActive) return;
+
+            timeLeft--;
+            timerEl.textContent = "Time: " + timeLeft + "s";
+
+            if (timeLeft <= 3) {
+                document.body.style.backgroundColor = "darkred";
+            }
+
+            if (timeLeft <= 0) {
+                gameActive = false;
+                clearInterval(timer);
+                messageEl.textContent = "Time's up! Final score: " + score;
+                button.disabled = true;
+
+                // Update high score if beaten
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem("clickerHighScore", highScore);
+                    highScoreEl.textContent = highScore;
+                    messageEl.textContent += " 🎉 New High Score!";
+                }
+            }
+        }, 1000);
+
+        // Click button increases score, moves button, plays sound
+        button.addEventListener("click", () => {
+            if (!gameActive) return;
+
+            score++;
+            scoreEl.textContent = score;
+
+            moveButton();
+            clickSound.currentTime = 0;
+            clickSound.play();
+        });
+
+        // Start button in random place
+        moveButton();
+    </script>
+
+</body>
+</html>
